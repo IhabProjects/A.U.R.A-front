@@ -6,11 +6,13 @@ import { useAuraStore } from "@/lib/aura-store"
 import { motion } from "framer-motion"
 import { Plus, Circle, CheckCircle2, Pause, Play, Folder } from "lucide-react"
 import { WeeklyPlanner } from "@/components/weekly-planner"
+import { ProjectView } from "@/components/project-view" // Added import for ProjectView
 import { AnimatePresence } from "framer-motion"
 
 export function TasksMode() {
   const [input, setInput] = useState("")
   const [showWeeklyPlanner, setShowWeeklyPlanner] = useState(false)
+  const [showProjectView, setShowProjectView] = useState(false) // Added project view state
   const [showProjectAssign, setShowProjectAssign] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -59,6 +61,7 @@ export function TasksMode() {
   }
 
   const handleAssignProject = (taskId: string, projectId: string) => {
+    console.log("[AURA] Assigning task", taskId, "to project", projectId)
     updateTask(taskId, { projectId })
     setShowProjectAssign(null)
   }
@@ -90,6 +93,12 @@ export function TasksMode() {
             >
               <Plus className="w-3 h-3" />
               Add
+            </button>
+            <button
+              onClick={() => setShowProjectView(true)}
+              className="px-4 py-2 border border-[#2a2a2a] bg-[#1a1a1a] hover:bg-[#252525] transition-all text-xs uppercase tracking-wide"
+            >
+              Project View
             </button>
             <button
               onClick={() => setShowWeeklyPlanner(true)}
@@ -230,6 +239,7 @@ export function TasksMode() {
       </div>
 
       {showWeeklyPlanner && <WeeklyPlanner onClose={() => setShowWeeklyPlanner(false)} />}
+      {showProjectView && <ProjectView onClose={() => setShowProjectView(false)} />}
 
       <AnimatePresence>
         {showProjectAssign && (

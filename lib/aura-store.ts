@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { Entry, AuraEvent, DerivedState, Task } from "./types"
+import type { Entry, AuraEvent, DerivedState, Task, Project } from "./types"
 import { saveEntries, loadEntries } from "./storage"
 import { generatePrompt } from "./prompts"
 import { getEventStore } from "./event-store"
@@ -76,6 +76,7 @@ interface AppState {
   // Project Actions
   createProject: (name: string, color: string) => void
   archiveProject: (projectId: string) => void
+  updateProject: (projectId: string, updates: Partial<Project>) => void
   updateTask: (taskId: string, updates: Partial<Task>) => void
 }
 
@@ -403,15 +404,28 @@ export const useAuraStore = create<AppState>((set, get) => {
       })
     },
 
+    updateProject: (projectId, updates) => {
+      get().appendEvent({
+        id: `event-${Date.now()}`,
+        type: "PROJECT_UPDATED",
+        timestamp: Date.now(),
+        projectId,
+        updates,
+      })
+    },
+
     updateTask: (taskId, updates) => {
-      // This is a local-only update, doesn't create events
-      // Used for updating project assignment, priority, deadline
-      const state = get()
-      const task = state.derivedState.tasks.get(taskId)
-      if (task) {
-        Object.assign(task, updates)
-        set({ derivedState: { ...state.derivedState } })
-      }
+      console.log("[AURA] updateTask called", { taskId, updates })
+      get().appendEvent({
+        id: `event-${Date.now()}`,
+        type: "TASK_UPDATED",
+        timestamp: Date.now(),
+        taskId,
+        updates,
+      })
+      setTimeout(() => {
+        get().refreshDerivedState()
+      }, 10)
     },
   }
 })

@@ -17,13 +17,21 @@ const PROJECT_COLORS = [
 
 export function ProjectsMode() {
   const [showNewProject, setShowNewProject] = useState(false)
+  const [showEditProject, setShowEditProject] = useState(false)
   const [newProjectName, setNewProjectName] = useState("")
+  const [newProjectDescription, setNewProjectDescription] = useState("")
+  const [newProjectDeadline, setNewProjectDeadline] = useState("")
+  const [newProjectTimeEstimate, setNewProjectTimeEstimate] = useState("")
+  const [newProjectMilestones, setNewProjectMilestones] = useState<string[]>([])
+  const [newMilestone, setNewMilestone] = useState("")
   const [selectedColor, setSelectedColor] = useState(PROJECT_COLORS[0])
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
 
   const derivedState = useAuraStore((state) => state.derivedState)
   const createProject = useAuraStore((state) => state.createProject)
   const archiveProject = useAuraStore((state) => state.archiveProject)
+  const updateProject = useAuraStore((state) => state.updateProject)
+  const appendEvent = useAuraStore((state) => state.appendEvent)
 
   const projects = useMemo(() => Array.from(derivedState.projects.values()), [derivedState.projects])
   const activeProjects = useMemo(() => projects.filter((p) => p.status === "active"), [projects])
@@ -43,11 +51,79 @@ export function ProjectsMode() {
 
   const handleCreateProject = () => {
     if (newProjectName.trim()) {
-      createProject(newProjectName.trim(), selectedColor)
-      setNewProjectName("")
-      setShowNewProject(false)
-      setSelectedColor(PROJECT_COLORS[0])
+      const projectId = `project-${Date.now()}`
+      appendEvent({
+        id: `event-${Date.now()}`,
+        type: "PROJECT_CREATED",
+        timestamp: Date.now(),
+        projectId,
+        name: newProjectName.trim(),
+        color: selectedColor,
+        description: newProjectDescription.trim(),
+        deadline: newProjectDeadline ? new Date(newProjectDeadline).getTime() : undefined,
+        timeEstimate: newProjectTimeEstimate ? Number.parseFloat(newProjectTimeEstimate) * 3600000 : undefined,
+        milestones: newProjectMilestones.filter((m) => m.trim()),
+      })
+      resetNewProjectForm()
     }
+  }
+
+  const handleUpdateProject = () => {
+    if (selectedProject && newProjectName.trim()) {
+      updateProject(selectedProject.id, {
+        name: newProjectName.trim(),
+        color: selectedColor,
+        description: newProjectDescription.trim(),
+        deadline: newProjectDeadline ? new Date(newProjectDeadline).getTime() : undefined,
+        timeEstimate: newProjectTimeEstimate ? Number.parseFloat(newProjectTimeEstimate) * 3600000 : undefined,
+        milestones: newProjectMilestones.filter((m) => m.trim()),
+      })
+      setShowEditProject(false)
+      resetNewProjectForm()
+    }
+  }
+
+  const resetNewProjectForm = () => {
+    setNewProjectName("")
+    setNewProjectDescription("")
+    setNewProjectDeadline("")
+    setNewProjectTimeEstimate("")
+    setNewProjectMilestones([])
+    setNewMilestone("")
+    setShowNewProject(false)
+    setSelectedColor(PROJECT_COLORS[0])
+  }
+
+  const openEditModal = () => {
+    if (!selectedProject) return
+    setNewProjectName(selectedProject.name)
+    setNewProjectDescription(selectedProject.description || "")
+    setNewProjectDeadline(
+      selectedProject.deadline ? new Date(selectedProject.deadline).toISOString().split("T")[0] : "",
+    )
+    setNewProjectTimeEstimate(selectedProject.timeEstimate ? (selectedProject.timeEstimate / 3600000).toString() : "")
+    setNewProjectMilestones(selectedProject.milestones || [])
+    setSelectedColor(selectedProject.color)
+    setShowEditProject(true)
+  }
+
+  const addMilestone = () => {
+    if (newMilestone.trim()) {
+      setNewProjectMilestones([...newProjectMilestones, newMilestone.trim()])
+      setNewMilestone("")
+    }
+  }
+
+  const removeMilestone = (index: number) => {
+    setNewProjectMilestones(newProjectMilestones.filter((_, i) => i !== index))
+  }
+
+  const selectedProject = selectedProjectId ? derivedState.projects.get(selectedProjectId) : null
+
+  const getProgressPercentage = (projectId: string) => {
+    const stats = getProjectStats(projectId)
+    if (stats.total === 0) return 0
+    return Math.round((stats.completed / stats.total) * 100)
   }
 
   const formatDuration = (ms: number) => {
@@ -58,8 +134,6 @@ export function ProjectsMode() {
     const minutes = Math.floor(ms / 60000)
     return `${minutes}m`
   }
-
-  const selectedProject = selectedProjectId ? derivedState.projects.get(selectedProjectId) : null
 
   return (
     <div className="h-full flex">
@@ -81,6 +155,7 @@ export function ProjectsMode() {
           ) : (
             activeProjects.map((project) => {
               const stats = getProjectStats(project.id)
+              const progress = getProgressPercentage(project.id)
               const isSelected = selectedProjectId === project.id
 
               return (
@@ -94,6 +169,12 @@ export function ProjectsMode() {
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: project.color }} />
                     <span className="text-sm font-mono text-[#e0e0e0]">{project.name}</span>
+                  </div>
+                  <div className="w-full h-1 bg-[#1a1a1a] mb-2 overflow-hidden">
+                    <div
+                      className="h-full transition-all"
+                      style={{ width: `${progress}%`, backgroundColor: project.color }}
+                    />
                   </div>
                   <div className="flex items-center gap-4 text-xs text-[#606060] font-mono">
                     <span>
@@ -125,19 +206,60 @@ export function ProjectsMode() {
                     <div className="w-4 h-4 rounded-full" style={{ backgroundColor: selectedProject.color }} />
                     <h2 className="text-2xl font-mono text-[#e0e0e0]">{selectedProject.name}</h2>
                   </div>
-                  <button
-                    onClick={() => {
-                      archiveProject(selectedProject.id)
-                      setSelectedProjectId(null)
-                    }}
-                    className="flex items-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide"
-                  >
-                    <Archive className="w-4 h-4" />
-                    Archive
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={openEditModal}
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide border border-[#2a2a2a] hover:bg-[#1a1a1a]"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => {
+                        archiveProject(selectedProject.id)
+                        setSelectedProjectId(null)
+                      }}
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide"
+                    >
+                      <Archive className="w-4 h-4" />
+                      Archive
+                    </button>
+                  </div>
                 </div>
                 {selectedProject.description && (
-                  <p className="text-sm text-[#808080] font-mono">{selectedProject.description}</p>
+                  <p className="text-sm text-[#808080] font-mono mb-4">{selectedProject.description}</p>
+                )}
+                <div className="flex items-center gap-6 text-xs text-[#606060] font-mono mt-4">
+                  {selectedProject.deadline && (
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-3 h-3" />
+                      <span>Due: {new Date(selectedProject.deadline).toLocaleDateString()}</span>
+                    </div>
+                  )}
+                  {selectedProject.timeEstimate && (
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-3 h-3" />
+                      <span>Estimate: {formatDuration(selectedProject.timeEstimate)}</span>
+                    </div>
+                  )}
+                  {selectedProject.milestones && selectedProject.milestones.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>{selectedProject.milestones.length} milestones</span>
+                    </div>
+                  )}
+                </div>
+                {selectedProject.milestones && selectedProject.milestones.length > 0 && (
+                  <div className="mt-4 p-4 bg-[#0f0f0f] border border-[#1a1a1a]">
+                    <div className="text-[10px] uppercase tracking-widest text-[#606060] mb-3">Milestones</div>
+                    <div className="space-y-2">
+                      {selectedProject.milestones.map((milestone, index) => (
+                        <div key={index} className="flex items-center gap-2 text-sm text-[#808080] font-mono">
+                          <Circle className="w-3 h-3" />
+                          <span>{milestone}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -159,24 +281,30 @@ export function ProjectsMode() {
         )}
       </div>
 
-      {/* New project modal */}
+      {/* New/Edit project modal */}
       <AnimatePresence>
-        {showNewProject && (
+        {(showNewProject || showEditProject) && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-            onClick={() => setShowNewProject(false)}
+            onClick={() => {
+              setShowNewProject(false)
+              setShowEditProject(false)
+              resetNewProjectForm()
+            }}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#0a0a0a] border border-[#2a2a2a] w-full max-w-md p-6"
+              className="bg-[#0a0a0a] border border-[#2a2a2a] w-full max-w-md p-6 max-h-[90vh] overflow-y-auto"
             >
-              <h3 className="text-lg font-mono text-[#e0e0e0] mb-6 uppercase tracking-wide">New Project</h3>
+              <h3 className="text-lg font-mono text-[#e0e0e0] mb-6 uppercase tracking-wide">
+                {showEditProject ? "Edit Project" : "New Project"}
+              </h3>
               <div className="space-y-4">
                 <div>
                   <label className="text-xs text-[#606060] uppercase tracking-wide block mb-2">Project Name</label>
@@ -187,8 +315,83 @@ export function ProjectsMode() {
                     placeholder="Product Launch, Research..."
                     className="w-full bg-[#0f0f0f] border border-[#2a2a2a] px-3 py-2 text-sm font-mono text-[#e0e0e0] placeholder:text-[#404040] outline-none focus:border-[#4ade80]"
                     autoFocus
-                    onKeyDown={(e) => e.key === "Enter" && handleCreateProject()}
+                    onKeyDown={(e) =>
+                      e.key === "Enter" && (showEditProject ? handleUpdateProject() : handleCreateProject())
+                    }
                   />
+                </div>
+                <div>
+                  <label className="text-xs text-[#606060] uppercase tracking-wide block mb-2">
+                    Description (Optional)
+                  </label>
+                  <textarea
+                    value={newProjectDescription}
+                    onChange={(e) => setNewProjectDescription(e.target.value)}
+                    placeholder="Project details..."
+                    className="w-full bg-[#0f0f0f] border border-[#2a2a2a] px-3 py-2 text-sm font-mono text-[#e0e0e0] placeholder:text-[#404040] outline-none focus:border-[#4ade80] min-h-[60px]"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-[#606060] uppercase tracking-wide block mb-2">
+                    Deadline (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={newProjectDeadline}
+                    onChange={(e) => setNewProjectDeadline(e.target.value)}
+                    className="w-full bg-[#0f0f0f] border border-[#2a2a2a] px-3 py-2 text-sm font-mono text-[#e0e0e0] outline-none focus:border-[#4ade80]"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-[#606060] uppercase tracking-wide block mb-2">
+                    Time Estimate (Hours)
+                  </label>
+                  <input
+                    type="number"
+                    value={newProjectTimeEstimate}
+                    onChange={(e) => setNewProjectTimeEstimate(e.target.value)}
+                    placeholder="20"
+                    min="0"
+                    step="0.5"
+                    className="w-full bg-[#0f0f0f] border border-[#2a2a2a] px-3 py-2 text-sm font-mono text-[#e0e0e0] placeholder:text-[#404040] outline-none focus:border-[#4ade80]"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-[#606060] uppercase tracking-wide block mb-2">Milestones</label>
+                  <div className="flex gap-2 mb-2">
+                    <input
+                      type="text"
+                      value={newMilestone}
+                      onChange={(e) => setNewMilestone(e.target.value)}
+                      placeholder="Add milestone..."
+                      className="flex-1 bg-[#0f0f0f] border border-[#2a2a2a] px-3 py-2 text-sm font-mono text-[#e0e0e0] placeholder:text-[#404040] outline-none focus:border-[#4ade80]"
+                      onKeyDown={(e) => e.key === "Enter" && addMilestone()}
+                    />
+                    <button
+                      onClick={addMilestone}
+                      className="px-4 py-2 bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] transition-all text-xs uppercase tracking-wide"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                  {newProjectMilestones.length > 0 && (
+                    <div className="space-y-1">
+                      {newProjectMilestones.map((milestone, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-2 bg-[#0f0f0f] border border-[#1a1a1a]"
+                        >
+                          <span className="text-xs text-[#e0e0e0] font-mono">{milestone}</span>
+                          <button
+                            onClick={() => removeMilestone(index)}
+                            className="text-xs text-[#606060] hover:text-[#ef4444] transition-colors"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs text-[#606060] uppercase tracking-wide block mb-2">Color</label>
@@ -207,13 +410,17 @@ export function ProjectsMode() {
                 </div>
                 <div className="flex gap-3 pt-4">
                   <button
-                    onClick={() => setShowNewProject(false)}
+                    onClick={() => {
+                      setShowNewProject(false)
+                      setShowEditProject(false)
+                      resetNewProjectForm()
+                    }}
                     className="flex-1 px-4 py-2 text-xs font-mono text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide"
                   >
                     Cancel
                   </button>
                   <button
-                    onClick={handleCreateProject}
+                    onClick={showEditProject ? handleUpdateProject : handleCreateProject}
                     disabled={!newProjectName.trim()}
                     className={`flex-1 px-4 py-2 text-xs font-mono uppercase tracking-wide transition-all ${
                       newProjectName.trim()
@@ -221,7 +428,7 @@ export function ProjectsMode() {
                         : "bg-[#1a1a1a] text-[#404040] cursor-not-allowed"
                     }`}
                   >
-                    Create Project
+                    {showEditProject ? "Update" : "Create"} Project
                   </button>
                 </div>
               </div>

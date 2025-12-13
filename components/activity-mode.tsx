@@ -25,6 +25,10 @@ export function ActivityMode() {
   const currentActivity = useMemo(() => derivedState.currentActivity, [derivedState.currentActivity])
   const recentActivities = useMemo(() => derivedState.activities.slice(-10).reverse(), [derivedState.activities])
   const allTasks = useMemo(() => Array.from(derivedState.tasks.values()), [derivedState.tasks])
+  const allProjects = useMemo(() => Array.from(derivedState.projects.values()), [derivedState.projects])
+
+  const currentTask = currentActivity?.taskId ? derivedState.tasks.get(currentActivity.taskId) : null
+  const currentProject = currentTask?.projectId ? derivedState.projects.get(currentTask.projectId) : null
 
   useEffect(() => {
     if (input.trim().length > 2) {
@@ -132,10 +136,18 @@ export function ActivityMode() {
                 <h2 className="text-xl md:text-3xl font-mono mb-6 md:mb-8 text-[#e0e0e0] break-words">
                   {currentActivity.name}
                 </h2>
-                {currentActivity.taskId && (
-                  <div className="flex items-center justify-center gap-2 mb-4 md:mb-6 text-xs text-[#4ade80]">
-                    <Link2 className="w-3 h-3" />
-                    <span>Linked to task</span>
+                {currentTask && (
+                  <div className="flex flex-col items-center gap-2 mb-4 md:mb-6">
+                    <div className="flex items-center gap-2 text-xs text-[#4ade80]">
+                      <Link2 className="w-3 h-3" />
+                      <span>Task: {currentTask.title}</span>
+                    </div>
+                    {currentProject && (
+                      <div className="flex items-center gap-2 text-xs text-[#808080]">
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: currentProject.color }} />
+                        <span>Project: {currentProject.name}</span>
+                      </div>
+                    )}
                   </div>
                 )}
                 <div className="text-4xl md:text-6xl font-mono text-[#4ade80] mb-8 md:mb-12 tabular-nums">
@@ -217,21 +229,38 @@ export function ActivityMode() {
             {recentActivities.length === 0 ? (
               <div className="text-xs text-[#404040] font-mono">No activities logged yet</div>
             ) : (
-              recentActivities.map((activity) => (
-                <div key={activity.id} className="flex items-center justify-between py-2 border-b border-[#1a1a1a]">
-                  <div className="flex items-center gap-4">
-                    <div
-                      className={`w-2 h-2 rounded-full ${activity.endedAt ? "bg-[#606060]" : "bg-[#4ade80] animate-pulse"}`}
-                    />
-                    <span className="text-sm font-mono">{activity.name}</span>
-                    {activity.taskId && <Link2 className="w-3 h-3 text-[#4ade80]" />}
+              recentActivities.map((activity) => {
+                const task = activity.taskId ? derivedState.tasks.get(activity.taskId) : null
+                const project = task?.projectId ? derivedState.projects.get(task.projectId) : null
+
+                return (
+                  <div key={activity.id} className="flex items-center justify-between py-2 border-b border-[#1a1a1a]">
+                    <div className="flex items-center gap-4">
+                      <div
+                        className={`w-2 h-2 rounded-full ${activity.endedAt ? "bg-[#606060]" : "bg-[#4ade80] animate-pulse"}`}
+                      />
+                      <span className="text-sm font-mono">{activity.name}</span>
+                      {task && (
+                        <div className="flex items-center gap-2 text-xs text-[#606060]">
+                          <Link2 className="w-3 h-3" />
+                          <span>{task.title}</span>
+                        </div>
+                      )}
+                      {project && (
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: project.color }}
+                          title={project.name}
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-6 text-xs text-[#606060] font-mono">
+                      <span>{formatDuration(activity.duration)}</span>
+                      <span>{new Date(activity.startedAt).toLocaleTimeString()}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-6 text-xs text-[#606060] font-mono">
-                    <span>{formatDuration(activity.duration)}</span>
-                    <span>{new Date(activity.startedAt).toLocaleTimeString()}</span>
-                  </div>
-                </div>
-              ))
+                )
+              })
             )}
           </div>
         </div>
