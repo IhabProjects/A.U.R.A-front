@@ -44,6 +44,7 @@ interface AppState {
   // AURA Actions
   appendEvent: (event: AuraEvent) => void
   refreshDerivedState: () => void
+  clearAllData: () => void
 
   // Task Actions
   createTask: (title: string) => void
@@ -238,6 +239,25 @@ export const useAuraStore = create<AppState>((set, get) => {
       requestAnimationFrame(() => {
         set((state) => ({ derivedState: eventStore.deriveState() }))
       })
+    },
+
+    clearAllData: () => {
+      if (!eventStore) return
+      eventStore.clear()
+      set({
+        entries: [],
+        currentEntry: null,
+        derivedState: {
+          tasks: new Map(),
+          activities: [],
+          projects: new Map(),
+          currentActivity: null,
+          isIdle: false,
+          idleStartedAt: null,
+        },
+        editor: { ...initialEditorState, prompt: generatePrompt() },
+      })
+      saveEntries([])
     },
 
     // Task actions

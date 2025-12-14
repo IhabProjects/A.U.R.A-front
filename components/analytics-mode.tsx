@@ -81,52 +81,58 @@ export function AnalyticsMode() {
 
   return (
     <div className="h-full overflow-auto">
-      <div className="max-w-6xl mx-auto px-8 py-12">
-        <h1 className="text-2xl font-mono mb-12 uppercase tracking-wider text-[#e0e0e0]">Analytics Dashboard</h1>
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-12">
+        <h1 className="text-xl md:text-2xl font-mono mb-8 md:mb-12 uppercase tracking-wider text-[#e0e0e0]">
+          Analytics Dashboard
+        </h1>
 
         {/* Key Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Clock className="w-5 h-5 text-[#4ade80]" />
-              <span className="text-xs uppercase tracking-widest text-[#606060]">Total Time</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <Clock className="w-4 md:w-5 h-4 md:h-5 text-[#4ade80]" />
+              <span className="text-[9px] md:text-xs uppercase tracking-widest text-[#606060]">Total Time</span>
             </div>
-            <div className="text-3xl font-mono text-[#e0e0e0]">{formatDuration(analytics.totalTimeTracked)}</div>
+            <div className="text-2xl md:text-3xl font-mono text-[#e0e0e0]">
+              {formatDuration(analytics.totalTimeTracked)}
+            </div>
           </div>
 
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <TrendingUp className="w-5 h-5 text-[#4ade80]" />
-              <span className="text-xs uppercase tracking-widest text-[#606060]">Daily Streak</span>
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <TrendingUp className="w-4 md:w-5 h-4 md:h-5 text-[#4ade80]" />
+              <span className="text-[9px] md:text-xs uppercase tracking-widest text-[#606060]">Daily Streak</span>
             </div>
-            <div className="text-3xl font-mono text-[#e0e0e0]">{analytics.streak} days</div>
+            <div className="text-2xl md:text-3xl font-mono text-[#e0e0e0]">{analytics.streak} days</div>
           </div>
 
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <CheckCircle2 className="w-5 h-5 text-[#4ade80]" />
-              <span className="text-xs uppercase tracking-widest text-[#606060]">Completion</span>
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <CheckCircle2 className="w-4 md:w-5 h-4 md:h-5 text-[#4ade80]" />
+              <span className="text-[9px] md:text-xs uppercase tracking-widest text-[#606060]">Completion</span>
             </div>
-            <div className="text-3xl font-mono text-[#e0e0e0]">{formatPercent(analytics.completionRate)}</div>
-            <div className="text-xs text-[#606060] mt-2">
+            <div className="text-2xl md:text-3xl font-mono text-[#e0e0e0]">
+              {formatPercent(analytics.completionRate)}
+            </div>
+            <div className="text-[10px] md:text-xs text-[#606060] mt-2">
               {analytics.completedTasks} of {analytics.totalTasks} tasks
             </div>
           </div>
 
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Calendar className="w-5 h-5 text-[#4ade80]" />
-              <span className="text-xs uppercase tracking-widest text-[#606060]">This Week</span>
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <Calendar className="w-4 md:w-5 h-4 md:h-5 text-[#4ade80]" />
+              <span className="text-[9px] md:text-xs uppercase tracking-widest text-[#606060]">This Week</span>
             </div>
-            <div className="text-3xl font-mono text-[#e0e0e0]">{formatDuration(analytics.weekTime)}</div>
+            <div className="text-2xl md:text-3xl font-mono text-[#e0e0e0]">{formatDuration(analytics.weekTime)}</div>
           </div>
         </div>
 
         {/* Top Activities */}
-        <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-8 mb-12">
-          <div className="flex items-center gap-3 mb-6">
-            <BarChart3 className="w-5 h-5 text-[#4ade80]" />
-            <h2 className="text-sm uppercase tracking-widest text-[#e0e0e0]">Top Activities</h2>
+        <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-8 mb-8 md:mb-12">
+          <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+            <BarChart3 className="w-4 md:w-5 h-4 md:h-5 text-[#4ade80]" />
+            <h2 className="text-xs md:text-sm uppercase tracking-widest text-[#e0e0e0]">Top Activities</h2>
           </div>
 
           {analytics.topActivities.length > 0 ? (
@@ -135,9 +141,9 @@ export function AnalyticsMode() {
                 const percentage = (duration / analytics.totalTimeTracked) * 100
                 return (
                   <div key={name}>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-mono text-[#e0e0e0]">{name}</span>
-                      <span className="text-xs font-mono text-[#606060]">{formatDuration(duration)}</span>
+                    <div className="flex items-center justify-between mb-2 gap-2">
+                      <span className="text-sm font-mono text-[#e0e0e0] truncate">{name}</span>
+                      <span className="text-xs font-mono text-[#606060] flex-shrink-0">{formatDuration(duration)}</span>
                     </div>
                     <div className="h-2 bg-[#1a1a1a] overflow-hidden">
                       <div
@@ -155,20 +161,20 @@ export function AnalyticsMode() {
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="text-xs uppercase tracking-widest text-[#606060] mb-3">Total Activities</div>
-            <div className="text-4xl font-mono text-[#e0e0e0]">{analytics.totalActivities}</div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="text-[10px] md:text-xs uppercase tracking-widest text-[#606060] mb-3">Total Activities</div>
+            <div className="text-3xl md:text-4xl font-mono text-[#e0e0e0]">{analytics.totalActivities}</div>
           </div>
 
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="text-xs uppercase tracking-widest text-[#606060] mb-3">Total Tasks</div>
-            <div className="text-4xl font-mono text-[#e0e0e0]">{analytics.totalTasks}</div>
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="text-[10px] md:text-xs uppercase tracking-widest text-[#606060] mb-3">Total Tasks</div>
+            <div className="text-3xl md:text-4xl font-mono text-[#e0e0e0]">{analytics.totalTasks}</div>
           </div>
 
-          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-6">
-            <div className="text-xs uppercase tracking-widest text-[#606060] mb-3">Total Thoughts</div>
-            <div className="text-4xl font-mono text-[#e0e0e0]">{analytics.totalThoughts}</div>
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-4 md:p-6">
+            <div className="text-[10px] md:text-xs uppercase tracking-widest text-[#606060] mb-3">Total Thoughts</div>
+            <div className="text-3xl md:text-4xl font-mono text-[#e0e0e0]">{analytics.totalThoughts}</div>
           </div>
         </div>
       </div>

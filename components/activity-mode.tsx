@@ -120,9 +120,8 @@ export function ActivityMode() {
 
   return (
     <div className="h-full flex flex-col">
-      {/* Current activity display */}
-      <div className="flex-1 flex items-center justify-center px-4">
-        <div className="max-w-2xl w-full px-4 md:px-8">
+      <div className="flex-1 flex items-center justify-center px-4 md:px-8">
+        <div className="max-w-2xl w-full">
           <AnimatePresence mode="wait">
             {currentActivity ? (
               <motion.div
@@ -132,30 +131,32 @@ export function ActivityMode() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="text-center"
               >
-                <div className="mb-4 md:mb-6 text-[10px] uppercase tracking-widest text-[#606060]">currently doing</div>
-                <h2 className="text-xl md:text-3xl font-mono mb-6 md:mb-8 text-[#e0e0e0] break-words">
+                <div className="mb-3 md:mb-6 text-[9px] md:text-[10px] uppercase tracking-widest text-[#606060]">
+                  currently doing
+                </div>
+                <h2 className="text-lg md:text-3xl font-mono mb-4 md:mb-8 text-[#e0e0e0] break-words px-2">
                   {currentActivity.name}
                 </h2>
                 {currentTask && (
-                  <div className="flex flex-col items-center gap-2 mb-4 md:mb-6">
+                  <div className="flex flex-col items-center gap-2 mb-4 md:mb-6 px-2">
                     <div className="flex items-center gap-2 text-xs text-[#4ade80]">
                       <Link2 className="w-3 h-3" />
-                      <span>Task: {currentTask.title}</span>
+                      <span className="truncate max-w-[200px] md:max-w-none">{currentTask.title}</span>
                     </div>
                     {currentProject && (
                       <div className="flex items-center gap-2 text-xs text-[#808080]">
                         <div className="w-3 h-3 rounded-full" style={{ backgroundColor: currentProject.color }} />
-                        <span>Project: {currentProject.name}</span>
+                        <span className="truncate max-w-[200px] md:max-w-none">{currentProject.name}</span>
                       </div>
                     )}
                   </div>
                 )}
-                <div className="text-4xl md:text-6xl font-mono text-[#4ade80] mb-8 md:mb-12 tabular-nums">
+                <div className="text-3xl md:text-6xl font-mono text-[#4ade80] mb-6 md:mb-12 tabular-nums">
                   {formatDuration(currentActivity.duration)}
                 </div>
                 <button
                   onClick={handleStop}
-                  className="inline-flex items-center gap-3 px-6 md:px-8 py-3 md:py-4 bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] transition-all text-xs md:text-sm uppercase tracking-wide"
+                  className="inline-flex items-center gap-2 md:gap-3 px-6 md:px-8 py-3 md:py-4 bg-[#1a1a1a] active:bg-[#252525] border border-[#2a2a2a] transition-all text-xs md:text-sm uppercase tracking-wide touch-manipulation"
                 >
                   <Square className="w-4 h-4" />
                   Stop Activity
@@ -218,12 +219,11 @@ export function ActivityMode() {
         </div>
       </div>
 
-      {/* Recent activities log */}
       <div className="border-t border-[#1a1a1a] bg-[#0a0a0a]">
-        <div className="max-w-4xl mx-auto px-8 py-6">
-          <div className="text-[10px] uppercase tracking-widest text-[#606060] mb-4 flex items-center gap-2">
+        <div className="max-w-4xl mx-auto px-4 md:px-8 py-4 md:py-6">
+          <div className="text-[10px] uppercase tracking-widest text-[#606060] mb-3 md:mb-4 flex items-center gap-2">
             <Clock className="w-3 h-3" />
-            Recent Activity Log
+            Recent Activity
           </div>
           <div className="space-y-2">
             {recentActivities.length === 0 ? (
@@ -234,29 +234,35 @@ export function ActivityMode() {
                 const project = task?.projectId ? derivedState.projects.get(task.projectId) : null
 
                 return (
-                  <div key={activity.id} className="flex items-center justify-between py-2 border-b border-[#1a1a1a]">
-                    <div className="flex items-center gap-4">
+                  <div
+                    key={activity.id}
+                    className="flex flex-col md:flex-row md:items-center md:justify-between py-2 border-b border-[#1a1a1a] gap-2"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`w-2 h-2 rounded-full ${activity.endedAt ? "bg-[#606060]" : "bg-[#4ade80] animate-pulse"}`}
+                        className={`w-2 h-2 rounded-full flex-shrink-0 ${activity.endedAt ? "bg-[#606060]" : "bg-[#4ade80] animate-pulse"}`}
                       />
-                      <span className="text-sm font-mono">{activity.name}</span>
+                      <span className="text-sm font-mono truncate">{activity.name}</span>
                       {task && (
-                        <div className="flex items-center gap-2 text-xs text-[#606060]">
+                        <div className="hidden md:flex items-center gap-2 text-xs text-[#606060]">
                           <Link2 className="w-3 h-3" />
-                          <span>{task.title}</span>
+                          <span className="truncate max-w-[150px]">{task.title}</span>
                         </div>
                       )}
                       {project && (
                         <div
-                          className="w-3 h-3 rounded-full"
+                          className="hidden md:block w-3 h-3 rounded-full flex-shrink-0"
                           style={{ backgroundColor: project.color }}
                           title={project.name}
                         />
                       )}
                     </div>
-                    <div className="flex items-center gap-6 text-xs text-[#606060] font-mono">
+                    <div className="flex items-center gap-4 text-xs text-[#606060] font-mono ml-5 md:ml-0">
                       <span>{formatDuration(activity.duration)}</span>
-                      <span>{new Date(activity.startedAt).toLocaleTimeString()}</span>
+                      <span className="hidden md:inline">{new Date(activity.startedAt).toLocaleTimeString()}</span>
+                      <span className="md:hidden">
+                        {new Date(activity.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
                     </div>
                   </div>
                 )

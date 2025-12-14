@@ -13,12 +13,27 @@ import { OnboardingTour } from "@/components/onboarding-tour"
 import { useAuraStore } from "@/lib/aura-store"
 import { authService } from "@/lib/auth"
 import { motion, AnimatePresence } from "framer-motion"
-import { LogOut, Activity, CheckSquare, FileText, TrendingUp, Search, Clock, Network, Folder } from "lucide-react"
+import {
+  LogOut,
+  Activity,
+  CheckSquare,
+  FileText,
+  TrendingUp,
+  Search,
+  Clock,
+  Network,
+  Folder,
+  Settings,
+} from "lucide-react"
 import { AnalyticsMode } from "@/components/analytics-mode"
 import { SearchMode } from "@/components/search-mode"
 import { CommandPalette } from "@/components/command-palette"
+import { SettingsMode } from "@/components/settings-mode"
+import { AICoach } from "@/components/ai-coach"
+import { FocusSession } from "@/components/focus-session"
+import { ToastContainer } from "@/components/toast-container"
 
-type Mode = "thoughts" | "activity" | "tasks" | "projects" | "timeline" | "graph" | "analytics" | "search"
+type Mode = "thoughts" | "activity" | "tasks" | "projects" | "timeline" | "graph" | "analytics" | "search" | "settings"
 
 export default function AppPage() {
   const router = useRouter()
@@ -58,8 +73,15 @@ export default function AppPage() {
     <div className="flex h-screen bg-[#0a0a0a] text-[#e0e0e0] font-mono">
       {/* Top Navigation Bar */}
       <div className="fixed top-0 left-0 right-0 z-40 bg-[#0a0a0a] border-b border-[#1a1a1a]">
-        <div className="flex items-center justify-between overflow-x-auto">
-          <div className="flex items-center gap-0 min-w-max">
+        <div className="flex items-center justify-between">
+          {/* Mobile: Show current mode + hamburger */}
+          <div className="flex items-center gap-2 px-4 py-3 md:hidden">
+            <span className="text-xs uppercase tracking-wide text-[#4ade80]">{mode}</span>
+            {derivedState.currentActivity && <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse" />}
+          </div>
+
+          {/* Desktop: Full navigation */}
+          <div className="hidden md:flex items-center gap-0 overflow-x-auto min-w-max">
             <button
               onClick={() => setMode("activity")}
               className={`px-4 md:px-6 py-3 text-[10px] md:text-xs uppercase tracking-widest transition-all border-r border-[#1a1a1a] ${
@@ -158,6 +180,17 @@ export default function AppPage() {
               <span className="hidden md:inline">Graph</span>
               <Network className="w-4 h-4 md:hidden" />
             </button>
+            <button
+              onClick={() => setMode("settings")}
+              className={`px-4 md:px-6 py-3 text-[10px] md:text-xs uppercase tracking-widest transition-all border-r border-[#1a1a1a] ${
+                mode === "settings"
+                  ? "bg-[#1a1a1a] text-[#4ade80]"
+                  : "text-[#606060] hover:bg-[#0f0f0f] hover:text-[#909090]"
+              }`}
+            >
+              <span className="hidden md:inline">Settings</span>
+              <Settings className="w-4 h-4 md:hidden" />
+            </button>
           </div>
 
           <button
@@ -168,10 +201,60 @@ export default function AppPage() {
             <span className="hidden md:inline">Logout</span>
           </button>
         </div>
+
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0a0a0a] border-t border-[#1a1a1a] pb-safe">
+          <div className="flex items-center justify-around">
+            <button
+              onClick={() => setMode("activity")}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 ${
+                mode === "activity" ? "text-[#4ade80]" : "text-[#606060]"
+              }`}
+            >
+              <Activity className="w-5 h-5" />
+              <span className="text-[9px] uppercase tracking-wide">Activity</span>
+            </button>
+            <button
+              onClick={() => setMode("tasks")}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 ${
+                mode === "tasks" ? "text-[#4ade80]" : "text-[#606060]"
+              }`}
+            >
+              <CheckSquare className="w-5 h-5" />
+              <span className="text-[9px] uppercase tracking-wide">Tasks</span>
+            </button>
+            <button
+              onClick={() => setMode("projects")}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 ${
+                mode === "projects" ? "text-[#4ade80]" : "text-[#606060]"
+              }`}
+            >
+              <Folder className="w-5 h-5" />
+              <span className="text-[9px] uppercase tracking-wide">Projects</span>
+            </button>
+            <button
+              onClick={() => setMode("thoughts")}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 ${
+                mode === "thoughts" ? "text-[#4ade80]" : "text-[#606060]"
+              }`}
+            >
+              <FileText className="w-5 h-5" />
+              <span className="text-[9px] uppercase tracking-wide">Thoughts</span>
+            </button>
+            <button
+              onClick={() => setMode("settings")}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 ${
+                mode === "settings" ? "text-[#4ade80]" : "text-[#606060]"
+              }`}
+            >
+              <Settings className="w-5 h-5" />
+              <span className="text-[9px] uppercase tracking-wide">More</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 flex overflow-hidden pt-12">
+      <main className="flex-1 flex overflow-hidden pt-12 pb-20 md:pb-0">
         <AnimatePresence mode="wait">
           {mode === "activity" && (
             <motion.div
@@ -269,13 +352,30 @@ export default function AppPage() {
               <GraphView entries={entries} onSelectEntry={setCurrentEntry} selectedEntryId={currentEntry?.id} />
             </motion.div>
           )}
+          {mode === "settings" && (
+            <motion.div
+              key="settings"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.2 }}
+              className="flex-1"
+            >
+              <SettingsMode />
+            </motion.div>
+          )}
         </AnimatePresence>
       </main>
 
       {/* Command Palette */}
       <CommandPalette onNavigate={(newMode) => setMode(newMode as Mode)} />
-      <CommandHelpPanel />
+      <div className="hidden md:block">
+        <CommandHelpPanel />
+      </div>
       <OnboardingTour />
+      <AICoach />
+      <FocusSession />
+      <ToastContainer />
     </div>
   )
 }

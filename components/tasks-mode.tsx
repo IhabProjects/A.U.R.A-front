@@ -70,8 +70,8 @@ export function TasksMode() {
     <div className="h-full flex flex-col">
       {/* Quick add */}
       <div className="border-b border-[#1a1a1a] bg-[#0a0a0a]">
-        <div className="max-w-4xl mx-auto px-8 py-6">
-          <div className="flex items-center gap-4">
+        <div className="max-w-4xl mx-auto px-4 md:px-8 py-4 md:py-6">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 md:gap-4">
             <input
               ref={inputRef}
               type="text"
@@ -82,29 +82,45 @@ export function TasksMode() {
               className="flex-1 bg-transparent border-b border-[#2a2a2a] focus:border-[#4ade80] outline-none text-sm font-mono py-2 transition-colors placeholder:text-[#303030]"
               autoComplete="off"
             />
-            <button
-              onClick={handleCreate}
-              disabled={!input.trim()}
-              className={`inline-flex items-center gap-2 px-4 py-2 border transition-all text-xs uppercase tracking-wide ${
-                input.trim()
-                  ? "bg-[#1a1a1a] hover:bg-[#252525] border-[#2a2a2a] text-[#e0e0e0]"
-                  : "bg-transparent border-[#1a1a1a] text-[#404040] cursor-not-allowed"
-              }`}
-            >
-              <Plus className="w-3 h-3" />
-              Add
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={handleCreate}
+                disabled={!input.trim()}
+                className={`flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 border transition-all text-xs uppercase tracking-wide touch-manipulation ${
+                  input.trim()
+                    ? "bg-[#1a1a1a] active:bg-[#252525] border-[#2a2a2a] text-[#e0e0e0]"
+                    : "bg-transparent border-[#1a1a1a] text-[#404040]"
+                }`}
+              >
+                <Plus className="w-3 h-3" />
+                Add
+              </button>
+              <button
+                onClick={() => setShowProjectView(true)}
+                className="hidden md:inline-flex px-4 py-2 border border-[#2a2a2a] bg-[#1a1a1a] active:bg-[#252525] transition-all text-xs uppercase tracking-wide"
+              >
+                Projects
+              </button>
+              <button
+                onClick={() => setShowWeeklyPlanner(true)}
+                className="hidden md:inline-flex px-4 py-2 border border-[#2a2a2a] bg-[#1a1a1a] active:bg-[#252525] transition-all text-xs uppercase tracking-wide"
+              >
+                Week
+              </button>
+            </div>
+          </div>
+          <div className="flex md:hidden gap-2 mt-3">
             <button
               onClick={() => setShowProjectView(true)}
-              className="px-4 py-2 border border-[#2a2a2a] bg-[#1a1a1a] hover:bg-[#252525] transition-all text-xs uppercase tracking-wide"
+              className="flex-1 px-3 py-2 border border-[#2a2a2a] bg-[#1a1a1a] active:bg-[#252525] transition-all text-xs uppercase tracking-wide touch-manipulation"
             >
-              Project View
+              Projects
             </button>
             <button
               onClick={() => setShowWeeklyPlanner(true)}
-              className="px-4 py-2 border border-[#2a2a2a] bg-[#1a1a1a] hover:bg-[#252525] transition-all text-xs uppercase tracking-wide"
+              className="flex-1 px-3 py-2 border border-[#2a2a2a] bg-[#1a1a1a] active:bg-[#252525] transition-all text-xs uppercase tracking-wide touch-manipulation"
             >
-              Week View
+              Week
             </button>
           </div>
         </div>
@@ -112,7 +128,7 @@ export function TasksMode() {
 
       {/* Task lists */}
       <div className="flex-1 overflow-auto">
-        <div className="max-w-4xl mx-auto px-8 py-8 space-y-8">
+        <div className="max-w-4xl mx-auto px-4 md:px-8 py-6 md:py-8 space-y-6 md:space-y-8">
           {/* Active */}
           {activeTasks.length > 0 && (
             <div>
@@ -123,43 +139,45 @@ export function TasksMode() {
                     key={task.id}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center justify-between p-4 border border-[#2a2a2a] bg-[#0f0f0f] hover:bg-[#1a1a1a] transition-all"
+                    className="flex flex-col md:flex-row md:items-center md:justify-between p-3 md:p-4 border border-[#2a2a2a] bg-[#0f0f0f] active:bg-[#1a1a1a] transition-all gap-3 md:gap-0"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse" />
+                    <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                      <div className="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse flex-shrink-0" />
                       {task.projectId && (
                         <div
-                          className="w-3 h-3 rounded-full"
+                          className="w-3 h-3 rounded-full flex-shrink-0"
                           style={{ backgroundColor: derivedState.projects.get(task.projectId)?.color }}
                         />
                       )}
-                      <span className="text-sm font-mono">{task.title}</span>
+                      <span className="text-sm font-mono truncate">{task.title}</span>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-between md:justify-end gap-3 md:gap-4 ml-5 md:ml-0">
                       <span className="text-xs text-[#606060] font-mono tabular-nums">
                         {formatDuration(task.totalDuration + (task.startedAt ? Date.now() - task.startedAt : 0))}
                       </span>
-                      <button
-                        onClick={() => setShowProjectAssign(task.id)}
-                        className="p-2 hover:bg-[#252525] transition-colors"
-                        title="Assign to project"
-                      >
-                        <Folder className="w-4 h-4 text-[#808080]" />
-                      </button>
-                      <button
-                        onClick={() => pauseTask(task.id)}
-                        className="p-2 hover:bg-[#252525] transition-colors"
-                        title="Pause"
-                      >
-                        <Pause className="w-4 h-4 text-[#808080]" />
-                      </button>
-                      <button
-                        onClick={() => completeTask(task.id)}
-                        className="p-2 hover:bg-[#252525] transition-colors"
-                        title="Complete"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-[#808080]" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setShowProjectAssign(task.id)}
+                          className="p-2 active:bg-[#252525] transition-colors touch-manipulation"
+                          title="Assign to project"
+                        >
+                          <Folder className="w-4 h-4 text-[#808080]" />
+                        </button>
+                        <button
+                          onClick={() => pauseTask(task.id)}
+                          className="p-2 active:bg-[#252525] transition-colors touch-manipulation"
+                          title="Pause"
+                        >
+                          <Pause className="w-4 h-4 text-[#808080]" />
+                        </button>
+                        <button
+                          onClick={() => completeTask(task.id)}
+                          className="p-2 active:bg-[#252525] transition-colors touch-manipulation"
+                          title="Complete"
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-[#808080]" />
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 ))}
@@ -177,29 +195,29 @@ export function TasksMode() {
                     key={task.id}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center justify-between p-4 border border-[#1a1a1a] hover:bg-[#0f0f0f] transition-all"
+                    className="flex flex-col md:flex-row md:items-center md:justify-between p-3 md:p-4 border border-[#1a1a1a] hover:bg-[#0f0f0f] transition-all gap-3 md:gap-0"
                   >
-                    <div className="flex items-center gap-4">
-                      <Circle className="w-4 h-4 text-[#404040]" />
+                    <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                      <Circle className="w-4 h-4 text-[#404040] flex-shrink-0" />
                       {task.projectId && (
                         <div
-                          className="w-3 h-3 rounded-full"
+                          className="w-3 h-3 rounded-full flex-shrink-0"
                           style={{ backgroundColor: derivedState.projects.get(task.projectId)?.color }}
                         />
                       )}
-                      <span className="text-sm font-mono text-[#808080]">{task.title}</span>
+                      <span className="text-sm font-mono text-[#808080] truncate">{task.title}</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between md:justify-end gap-3 md:gap-4 ml-5 md:ml-0">
                       <button
                         onClick={() => setShowProjectAssign(task.id)}
-                        className="p-2 hover:bg-[#1a1a1a] transition-colors"
+                        className="p-2 active:bg-[#252525] transition-colors touch-manipulation"
                         title="Assign to project"
                       >
                         <Folder className="w-4 h-4 text-[#606060]" />
                       </button>
                       <button
                         onClick={() => startTask(task.id)}
-                        className="p-2 hover:bg-[#1a1a1a] transition-colors"
+                        className="p-2 active:bg-[#252525] transition-colors touch-manipulation"
                         title="Start"
                       >
                         <Play className="w-4 h-4 text-[#606060]" />
@@ -219,11 +237,11 @@ export function TasksMode() {
                 {completedTasks.map((task) => (
                   <div
                     key={task.id}
-                    className="flex items-center justify-between p-4 border border-[#1a1a1a] opacity-50"
+                    className="flex flex-col md:flex-row md:items-center md:justify-between p-3 md:p-4 border border-[#1a1a1a] opacity-50"
                   >
-                    <div className="flex items-center gap-4">
-                      <CheckCircle2 className="w-4 h-4 text-[#4ade80]" />
-                      <span className="text-sm font-mono line-through text-[#606060]">{task.title}</span>
+                    <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                      <CheckCircle2 className="w-4 h-4 text-[#4ade80] flex-shrink-0" />
+                      <span className="text-sm font-mono line-through text-[#606060] truncate">{task.title}</span>
                     </div>
                     <span className="text-xs text-[#404040] font-mono">{formatDuration(task.totalDuration)}</span>
                   </div>

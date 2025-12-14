@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react"
 import { useAuraStore } from "@/lib/aura-store"
 import { motion, AnimatePresence } from "framer-motion"
-import { Plus, Folder, Archive, Clock, CheckCircle2, Circle } from "lucide-react"
+import { Plus, Folder, Archive, Clock, CheckCircle2, Circle, Menu, X } from "lucide-react"
 
 const PROJECT_COLORS = [
   "#4ade80", // green
@@ -18,6 +18,7 @@ const PROJECT_COLORS = [
 export function ProjectsMode() {
   const [showNewProject, setShowNewProject] = useState(false)
   const [showEditProject, setShowEditProject] = useState(false)
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false)
   const [newProjectName, setNewProjectName] = useState("")
   const [newProjectDescription, setNewProjectDescription] = useState("")
   const [newProjectDeadline, setNewProjectDeadline] = useState("")
@@ -136,80 +137,130 @@ export function ProjectsMode() {
   }
 
   return (
-    <div className="h-full flex">
-      {/* Projects sidebar */}
-      <div className="w-80 border-r border-[#1a1a1a] bg-[#0a0a0a] flex flex-col">
-        <div className="p-6 border-b border-[#1a1a1a]">
-          <button
-            onClick={() => setShowNewProject(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] transition-all text-xs uppercase tracking-wide"
-          >
-            <Plus className="w-4 h-4" />
-            New Project
-          </button>
-        </div>
+    <div className="h-full flex relative">
+      {/* Mobile Menu Button */}
+      <button
+        onClick={() => setShowMobileSidebar(true)}
+        className="md:hidden fixed bottom-24 right-4 z-30 bg-[#4ade80] text-[#0a0a0a] p-3 rounded-full shadow-lg touch-manipulation"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
 
-        <div className="flex-1 overflow-auto p-4 space-y-2">
-          {activeProjects.length === 0 ? (
-            <div className="text-center py-8 text-[#404040] text-xs font-mono">No projects yet</div>
-          ) : (
-            activeProjects.map((project) => {
-              const stats = getProjectStats(project.id)
-              const progress = getProgressPercentage(project.id)
-              const isSelected = selectedProjectId === project.id
+      {/* Projects sidebar - Mobile Overlay + Desktop Sidebar */}
+      <AnimatePresence>
+        {(showMobileSidebar || window.innerWidth >= 768) && (
+          <>
+            {/* Mobile Backdrop */}
+            {showMobileSidebar && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="md:hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40"
+                onClick={() => setShowMobileSidebar(false)}
+              />
+            )}
 
-              return (
+            {/* Sidebar */}
+            <motion.div
+              initial={{ x: -320 }}
+              animate={{ x: 0 }}
+              exit={{ x: -320 }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="w-80 border-r border-[#1a1a1a] bg-[#0a0a0a] flex flex-col md:relative fixed inset-y-0 left-0 z-50"
+            >
+              {/* Mobile Close Button */}
+              <button
+                onClick={() => setShowMobileSidebar(false)}
+                className="md:hidden absolute top-4 right-4 p-2 text-[#606060] hover:text-[#e0e0e0] touch-manipulation"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="p-4 md:p-6 border-b border-[#1a1a1a]">
                 <button
-                  key={project.id}
-                  onClick={() => setSelectedProjectId(project.id)}
-                  className={`w-full text-left p-4 border transition-all ${
-                    isSelected ? "bg-[#1a1a1a] border-[#2a2a2a]" : "bg-[#0f0f0f] border-[#1a1a1a] hover:bg-[#1a1a1a]"
-                  }`}
+                  onClick={() => {
+                    setShowNewProject(true)
+                    setShowMobileSidebar(false)
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1a1a1a] active:bg-[#252525] border border-[#2a2a2a] transition-all text-xs uppercase tracking-wide touch-manipulation"
                 >
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: project.color }} />
-                    <span className="text-sm font-mono text-[#e0e0e0]">{project.name}</span>
-                  </div>
-                  <div className="w-full h-1 bg-[#1a1a1a] mb-2 overflow-hidden">
-                    <div
-                      className="h-full transition-all"
-                      style={{ width: `${progress}%`, backgroundColor: project.color }}
-                    />
-                  </div>
-                  <div className="flex items-center gap-4 text-xs text-[#606060] font-mono">
-                    <span>
-                      {stats.completed}/{stats.total} tasks
-                    </span>
-                    {stats.totalTime > 0 && (
-                      <>
-                        <span>·</span>
-                        <span>{formatDuration(stats.totalTime)}</span>
-                      </>
-                    )}
-                  </div>
+                  <Plus className="w-4 h-4" />
+                  New Project
                 </button>
-              )
-            })
-          )}
-        </div>
-      </div>
+              </div>
+
+              <div className="flex-1 overflow-auto p-4 space-y-2">
+                {activeProjects.length === 0 ? (
+                  <div className="text-center py-8 text-[#404040] text-xs font-mono">No projects yet</div>
+                ) : (
+                  activeProjects.map((project) => {
+                    const stats = getProjectStats(project.id)
+                    const progress = getProgressPercentage(project.id)
+                    const isSelected = selectedProjectId === project.id
+
+                    return (
+                      <button
+                        key={project.id}
+                        onClick={() => {
+                          setSelectedProjectId(project.id)
+                          setShowMobileSidebar(false)
+                        }}
+                        className={`w-full text-left p-4 border transition-all touch-manipulation ${
+                          isSelected
+                            ? "bg-[#1a1a1a] border-[#2a2a2a]"
+                            : "bg-[#0f0f0f] border-[#1a1a1a] hover:bg-[#1a1a1a]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: project.color }} />
+                          <span className="text-sm font-mono text-[#e0e0e0]">{project.name}</span>
+                        </div>
+                        <div className="w-full h-1 bg-[#1a1a1a] mb-2 overflow-hidden">
+                          <div
+                            className="h-full transition-all"
+                            style={{ width: `${progress}%`, backgroundColor: project.color }}
+                          />
+                        </div>
+                        <div className="flex items-center gap-4 text-xs text-[#606060] font-mono">
+                          <span>
+                            {stats.completed}/{stats.total} tasks
+                          </span>
+                          {stats.totalTime > 0 && (
+                            <>
+                              <span>·</span>
+                              <span>{formatDuration(stats.totalTime)}</span>
+                            </>
+                          )}
+                        </div>
+                      </button>
+                    )
+                  })
+                )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Project detail view */}
       <div className="flex-1 flex flex-col">
         {selectedProject ? (
           <>
-            {/* Project header */}
-            <div className="border-b border-[#1a1a1a] bg-[#0a0a0a] p-8">
+            <div className="border-b border-[#1a1a1a] bg-[#0a0a0a] p-4 md:p-8">
               <div className="max-w-4xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-4 h-4 rounded-full" style={{ backgroundColor: selectedProject.color }} />
-                    <h2 className="text-2xl font-mono text-[#e0e0e0]">{selectedProject.name}</h2>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+                  <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                    <div
+                      className="w-4 h-4 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: selectedProject.color }}
+                    />
+                    <h2 className="text-xl md:text-2xl font-mono text-[#e0e0e0] truncate">{selectedProject.name}</h2>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={openEditModal}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide border border-[#2a2a2a] hover:bg-[#1a1a1a]"
+                      className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide border border-[#2a2a2a] active:bg-[#1a1a1a] touch-manipulation"
                     >
                       Edit
                     </button>
@@ -218,17 +269,17 @@ export function ProjectsMode() {
                         archiveProject(selectedProject.id)
                         setSelectedProjectId(null)
                       }}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide"
+                      className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs text-[#808080] hover:text-[#b0b0b0] transition-colors uppercase tracking-wide touch-manipulation"
                     >
                       <Archive className="w-4 h-4" />
-                      Archive
+                      <span className="hidden md:inline">Archive</span>
                     </button>
                   </div>
                 </div>
                 {selectedProject.description && (
                   <p className="text-sm text-[#808080] font-mono mb-4">{selectedProject.description}</p>
                 )}
-                <div className="flex items-center gap-6 text-xs text-[#606060] font-mono mt-4">
+                <div className="flex flex-wrap items-center gap-4 md:gap-6 text-xs text-[#606060] font-mono mt-4">
                   {selectedProject.deadline && (
                     <div className="flex items-center gap-2">
                       <Clock className="w-3 h-3" />
@@ -238,7 +289,7 @@ export function ProjectsMode() {
                   {selectedProject.timeEstimate && (
                     <div className="flex items-center gap-2">
                       <Clock className="w-3 h-3" />
-                      <span>Estimate: {formatDuration(selectedProject.timeEstimate)}</span>
+                      <span>Est: {formatDuration(selectedProject.timeEstimate)}</span>
                     </div>
                   )}
                   {selectedProject.milestones && selectedProject.milestones.length > 0 && (
@@ -254,8 +305,8 @@ export function ProjectsMode() {
                     <div className="space-y-2">
                       {selectedProject.milestones.map((milestone, index) => (
                         <div key={index} className="flex items-center gap-2 text-sm text-[#808080] font-mono">
-                          <Circle className="w-3 h-3" />
-                          <span>{milestone}</span>
+                          <Circle className="w-3 h-3 flex-shrink-0" />
+                          <span className="break-words">{milestone}</span>
                         </div>
                       ))}
                     </div>
@@ -266,13 +317,13 @@ export function ProjectsMode() {
 
             {/* Project tasks */}
             <div className="flex-1 overflow-auto">
-              <div className="max-w-4xl mx-auto p-8">
+              <div className="max-w-4xl mx-auto p-4 md:p-8">
                 <ProjectTaskList projectId={selectedProject.id} />
               </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 flex items-center justify-center p-4">
             <div className="text-center">
               <Folder className="w-12 h-12 text-[#303030] mx-auto mb-4" />
               <p className="text-sm text-[#606060] font-mono">Select a project to view details</p>

@@ -17,35 +17,36 @@ export function LandingPage({ onEnter, onViewDocs, isTransitioning }: LandingPag
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.5 }}
-      className="min-h-screen bg-[#0a0a0a] text-[#e0e0e0] font-mono overflow-hidden"
+      className="min-h-screen bg-[#0a0a0a] text-[#e0e0e0] font-mono overflow-x-hidden"
     >
       {/* Header */}
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-[#1a1a1a] bg-[#0a0a0a]/80 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-14 md:h-16 flex items-center justify-between">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
             className="flex items-center gap-2"
           >
-            <Terminal className="w-5 h-5 text-[#4ade80]" />
-            <span className="text-lg font-semibold">AURA</span>
+            <Terminal className="w-4 md:w-5 h-4 md:h-5 text-[#4ade80]" />
+            <span className="text-base md:text-lg font-semibold">AURA</span>
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
             <Button
               onClick={onEnter}
               disabled={isTransitioning}
-              className="bg-white text-[#0a0a0a] hover:bg-[#e0e0e0] transition-all duration-300"
+              className="bg-white text-[#0a0a0a] hover:bg-[#e0e0e0] transition-all duration-300 text-sm md:text-base px-4 md:px-6 h-9 md:h-10 touch-manipulation"
             >
-              {isTransitioning ? "Initializing..." : "Launch Console"}
-              <ArrowRight className="w-4 h-4 ml-2" />
+              <span className="hidden md:inline">{isTransitioning ? "Initializing..." : "Start Logging"}</span>
+              <span className="md:hidden">{isTransitioning ? "Loading..." : "Start"}</span>
+              <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </motion.div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-6">
+      <section className="pt-24 md:pt-32 pb-12 md:pb-20 px-4 md:px-6">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -53,25 +54,25 @@ export function LandingPage({ onEnter, onViewDocs, isTransitioning }: LandingPag
             transition={{ delay: 0.3 }}
             className="text-center max-w-4xl mx-auto"
           >
-            <div className="inline-block px-3 py-1 mb-6 border border-[#4ade80] text-[#4ade80] text-sm">
+            <div className="inline-block px-3 py-1 mb-4 md:mb-6 border border-[#4ade80] text-[#4ade80] text-xs md:text-sm">
               Enterprise-Grade Life Logging
             </div>
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+            <h1 className="text-3xl md:text-5xl lg:text-7xl font-bold mb-4 md:mb-6 leading-tight">
               AI-driven system for
               <br />
               <span className="text-[#4ade80]">capturing everything</span>
             </h1>
-            <p className="text-xl md:text-2xl text-[#808080] mb-12 leading-relaxed">
+            <p className="text-base md:text-xl lg:text-2xl text-[#808080] mb-8 md:mb-12 leading-relaxed px-4">
               Build your second brain with event sourcing, task management,
-              <br />
-              and graph-based knowledge networks. Terminal-first experience.
+              <br className="hidden md:block" />
+              and graph-based knowledge networks.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col gap-3 md:gap-4 px-4">
               <Button
                 onClick={onEnter}
                 disabled={isTransitioning}
                 size="lg"
-                className="bg-white text-[#0a0a0a] hover:bg-[#e0e0e0] text-lg px-8 py-6"
+                className="w-full md:w-auto bg-white text-[#0a0a0a] hover:bg-[#e0e0e0] text-base md:text-lg px-6 md:px-8 py-5 md:py-6 touch-manipulation"
               >
                 {isTransitioning ? "Initializing..." : "Start Logging"}
                 <ArrowRight className="w-5 h-5 ml-2" />
@@ -80,7 +81,7 @@ export function LandingPage({ onEnter, onViewDocs, isTransitioning }: LandingPag
                 onClick={onViewDocs}
                 size="lg"
                 variant="outline"
-                className="border-[#1a1a1a] hover:border-[#4ade80] hover:text-[#4ade80] text-lg px-8 py-6 bg-transparent"
+                className="w-full md:w-auto border-[#1a1a1a] hover:border-[#4ade80] hover:text-[#4ade80] text-base md:text-lg px-6 md:px-8 py-5 md:py-6 bg-transparent touch-manipulation"
               >
                 View Documentation
               </Button>
@@ -92,21 +93,21 @@ export function LandingPage({ onEnter, onViewDocs, isTransitioning }: LandingPag
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mt-32 grid grid-cols-1 md:grid-cols-4 gap-px bg-[#1a1a1a]"
+            className="mt-16 md:mt-32 grid grid-cols-2 md:grid-cols-4 gap-px bg-[#1a1a1a]"
           >
             {[
-              { value: "100%", label: "Event-sourced architecture", icon: GitBranch },
-              { value: "Real-time", label: "Graph visualization", icon: Brain },
-              { value: "0ms", label: "Thought to capture", icon: Clock },
-              { value: "∞", label: "Linked knowledge", icon: Terminal },
+              { value: "100%", label: "Event-sourced", icon: GitBranch },
+              { value: "Real-time", label: "Graph viz", icon: Brain },
+              { value: "0ms", label: "Capture", icon: Clock },
+              { value: "∞", label: "Knowledge", icon: Terminal },
             ].map((stat, i) => (
               <div
                 key={i}
-                className="bg-[#0a0a0a] p-8 border border-[#1a1a1a] hover:border-[#4ade80] transition-colors duration-300 group"
+                className="bg-[#0a0a0a] p-4 md:p-8 border border-[#1a1a1a] hover:border-[#4ade80] transition-colors duration-300 group"
               >
-                <stat.icon className="w-6 h-6 mb-4 text-[#606060] group-hover:text-[#4ade80] transition-colors" />
-                <div className="text-4xl font-bold mb-2 text-[#4ade80]">{stat.value}</div>
-                <div className="text-sm text-[#808080]">{stat.label}</div>
+                <stat.icon className="w-5 md:w-6 h-5 md:h-6 mb-2 md:mb-4 text-[#606060] group-hover:text-[#4ade80] transition-colors" />
+                <div className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-[#4ade80]">{stat.value}</div>
+                <div className="text-[10px] md:text-sm text-[#808080]">{stat.label}</div>
               </div>
             ))}
           </motion.div>

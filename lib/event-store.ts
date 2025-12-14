@@ -25,6 +25,11 @@ export class EventStore {
     return [...this.events]
   }
 
+  clear(): void {
+    this.events = []
+    this.saveEvents()
+  }
+
   subscribe(listener: (event: AuraEvent) => void): () => void {
     this.listeners.push(listener)
     return () => {
@@ -84,21 +89,35 @@ export class EventStore {
           break
         }
 
+        case "PROJECT_UPDATED": {
+          const project = projects.get(event.projectId)
+          if (project && event.updates) {
+            Object.assign(project, event.updates)
+          }
+          break
+        }
+
         case "TASK_CREATED":
           tasks.set(event.taskId, {
             id: event.taskId,
             title: event.title,
-            state: "idle",
-            priority: "none",
+            status: "active",
             createdAt: event.timestamp,
-            totalDuration: 0,
           })
           break
+
+        case "TASK_UPDATED": {
+          const task = tasks.get(event.taskId)
+          if (task && event.updates) {
+            Object.assign(task, event.updates)
+          }
+          break
+        }
 
         case "TASK_STARTED": {
           const task = tasks.get(event.taskId)
           if (task) {
-            task.state = "active"
+            task.status = "active"
             task.startedAt = event.timestamp
           }
           break
@@ -107,9 +126,8 @@ export class EventStore {
         case "TASK_PAUSED": {
           const task = tasks.get(event.taskId)
           if (task && task.startedAt) {
-            task.state = "paused"
+            task.status = "paused"
             task.pausedAt = event.timestamp
-            task.totalDuration += event.timestamp - task.startedAt
           }
           break
         }
@@ -117,11 +135,8 @@ export class EventStore {
         case "TASK_COMPLETED": {
           const task = tasks.get(event.taskId)
           if (task) {
-            task.state = "completed"
+            task.status = "completed"
             task.completedAt = event.timestamp
-            if (task.startedAt) {
-              task.totalDuration += event.timestamp - task.startedAt
-            }
           }
           break
         }

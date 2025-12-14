@@ -4,7 +4,19 @@ import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { useAuraStore } from "@/lib/aura-store"
-import { Activity, CheckSquare, FileText, TrendingUp, Search, Clock, Network, Home, LogOut, Folder } from "lucide-react"
+import {
+  Activity,
+  CheckSquare,
+  FileText,
+  TrendingUp,
+  Search,
+  Clock,
+  Network,
+  Home,
+  LogOut,
+  Folder,
+  Settings,
+} from "lucide-react"
 import { authService } from "@/lib/auth"
 
 interface CommandPaletteProps {
@@ -133,6 +145,13 @@ export function CommandPalette({ onNavigate }: CommandPaletteProps) {
         }
       },
       keywords: ["new", "quick", "project"],
+    },
+    {
+      id: "nav-settings",
+      label: "Go to Settings",
+      icon: <Settings className="w-4 h-4" />,
+      action: () => onNavigate?.("settings"),
+      keywords: ["settings", "preferences", "config", "options"],
     },
   ]
 
